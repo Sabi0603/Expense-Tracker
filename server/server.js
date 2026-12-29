@@ -13,12 +13,26 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://expensetracker-coral-three.vercel.app',
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: CLIENT_URL,
-    credentials: true,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.error('CORS blocked origin:', origin);
+      return callback(new Error('Not allowed by CORS'));
+    },
   })
 );
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
